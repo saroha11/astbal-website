@@ -13,7 +13,9 @@ export default function ClickTracking() {
       // Admin's WhatsApp links are the owner messaging guests, not guests reaching out
       if (window.location.pathname.startsWith("/admin")) return;
       const url = new URL(link.href, window.location.href);
-      if (url.hostname === "wa.me" || url.hostname === "api.whatsapp.com") {
+      if (url.protocol === "tel:") {
+        trackEvent("phone_click", { link_location: linkLocation(link) });
+      } else if (url.hostname === "wa.me" || url.hostname === "api.whatsapp.com") {
         trackEvent("whatsapp_click", { link_location: linkLocation(link) });
       } else if (url.origin === window.location.origin && url.pathname === "/book") {
         trackEvent("book_click", { method: "link", link_location: linkLocation(link) });

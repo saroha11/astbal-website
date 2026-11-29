@@ -11,6 +11,8 @@ const quickLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/weekend-getaway-near-delhi", label: "Weekend Getaway Near Delhi" },
   { href: "/horse-riding-near-delhi", label: "Horse Riding Near Delhi" },
+  { href: "/pet-friendly-farm-stay-near-delhi", label: "Pet-Friendly Farm Stay" },
+  { href: "/birthday-party-farm-near-delhi", label: "Birthdays & Celebrations" },
 ];
 
 const experienceLinks = [

@@ -5,6 +5,7 @@ import Testimonials from "@/components/home/Testimonials";
 import GalleryPreview from "@/components/home/GalleryPreview";
 import HowItWorks from "@/components/home/HowItWorks";
 import FAQ from "@/components/home/FAQ";
+import FinalCTA from "@/components/home/FinalCTA";
 import { faqs } from "@/data/faqs";
 import DayAtAstbal from "@/components/home/DayAtAstbal";
 import FarmMoments from "@/components/home/FarmMoments";
@@ -36,6 +37,7 @@ export default function Home() {
       <Testimonials />
       <GalleryPreview />
       <FAQ />
+      <FinalCTA />
     </>
   );
 }
