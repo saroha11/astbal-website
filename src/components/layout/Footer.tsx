@@ -9,6 +9,8 @@ const quickLinks = [
   { href: "/gallery", label: "Gallery" },
   { href: "/book", label: "Book Now" },
   { href: "/contact", label: "Contact" },
+  { href: "/weekend-getaway-near-delhi", label: "Weekend Getaway Near Delhi" },
+  { href: "/horse-riding-near-delhi", label: "Horse Riding Near Delhi" },
 ];
 
 const experienceLinks = [
