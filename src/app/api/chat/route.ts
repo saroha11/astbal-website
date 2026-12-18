@@ -43,6 +43,12 @@ function todayInIndia(): string {
   return `${long} (${iso})`;
 }
 
+// Health check: says which engine the chat would use, never any key.
+export function GET() {
+  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENROUTER_API_KEY ? "openrouter" : null;
+  return Response.json({ configured: provider !== null, provider }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(request: Request) {
   // Claude when an Anthropic key is set, otherwise a free OpenRouter model.
   const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENROUTER_API_KEY ? "openrouter" : null;
