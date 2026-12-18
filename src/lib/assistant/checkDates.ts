@@ -80,3 +80,20 @@ export async function checkDates(input: z.infer<typeof checkDatesInput>): Promis
     booking_link: `${siteConfig.url}/book?checkIn=${check_in}&checkOut=${check_out}&guests=${guests}`,
   };
 }
+
+// Runs a tool call from either chat provider: validates the model's input, never throws.
+export async function runCheckDatesTool(name: string, rawInput: unknown): Promise<{ content: string; isError: boolean }> {
+  const input = checkDatesInput.safeParse(rawInput);
+  if (name !== checkDatesTool.name || !input.success) {
+    return {
+      content: `Invalid input. Expected {"check_in": "YYYY-MM-DD", "check_out": "YYYY-MM-DD", "guests"?: number}.`,
+      isError: true,
+    };
+  }
+  try {
+    return { content: JSON.stringify(await checkDates(input.data)), isError: false };
+  } catch (err) {
+    console.error("check_dates failed:", err);
+    return { content: "Availability could not be checked right now. Suggest asking on WhatsApp.", isError: true };
+  }
+}

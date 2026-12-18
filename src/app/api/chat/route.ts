@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { assistantSystemPrompt } from "@/lib/assistant/knowledge";
-import { checkDates, checkDatesInput, checkDatesTool } from "@/lib/assistant/checkDates";
+import { checkDatesTool, runCheckDatesTool } from "@/lib/assistant/checkDates";
+import { streamOpenRouterReply } from "@/lib/assistant/openrouter";
 import { siteConfig } from "@/data/siteConfig";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,9 @@ function todayInIndia(): string {
 }
 
 export async function POST(request: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  // Claude when an Anthropic key is set, otherwise a free OpenRouter model.
+  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENROUTER_API_KEY ? "openrouter" : null;
+  if (!provider) {
     return Response.json({ error: "Chat is not configured" }, { status: 503 });
   }
 
@@ -65,10 +68,34 @@ export async function POST(request: Request) {
     return Response.json({ error: "Message too long" }, { status: 400 });
   }
 
+  const encoder = new TextEncoder();
+
+  if (provider === "openrouter") {
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let wrote = false;
+        const write = (text: string) => {
+          controller.enqueue(encoder.encode(text));
+          wrote = true;
+        };
+        try {
+          await streamOpenRouterReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, write);
+        } catch (err) {
+          console.error("Chat error (OpenRouter):", err);
+          write(wrote ? `\n\n${FALLBACK}` : FALLBACK);
+        } finally {
+          controller.close();
+        }
+      },
+    });
+    return new Response(stream, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   client ??= new Anthropic();
   const anthropic = client;
   const messages: Anthropic.Beta.BetaMessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-  const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -120,27 +147,8 @@ export async function POST(request: Request) {
           messages.push({ role: "assistant", content: message.content });
           const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
           for (const use of toolUses) {
-            const input = checkDatesInput.safeParse(use.input);
-            if (use.name !== checkDatesTool.name || !input.success) {
-              results.push({
-                type: "tool_result",
-                tool_use_id: use.id,
-                is_error: true,
-                content: `Invalid input. Expected {"check_in": "YYYY-MM-DD", "check_out": "YYYY-MM-DD", "guests"?: number}.`,
-              });
-              continue;
-            }
-            try {
-              results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(await checkDates(input.data)) });
-            } catch (err) {
-              console.error("check_dates failed:", err);
-              results.push({
-                type: "tool_result",
-                tool_use_id: use.id,
-                is_error: true,
-                content: "Availability could not be checked right now. Suggest asking on WhatsApp.",
-              });
-            }
+            const result = await runCheckDatesTool(use.name, use.input);
+            results.push({ type: "tool_result", tool_use_id: use.id, content: result.content, ...(result.isError && { is_error: true }) });
           }
           messages.push({ role: "user", content: results });
         }

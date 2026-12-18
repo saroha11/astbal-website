@@ -17,8 +17,17 @@ const ERRORS: Record<number, string> = {
 const FALLBACK = `Sorry, I can't answer right now. Please message us on WhatsApp: ${whatsappLink}`;
 
 // Turn plain-text URLs into links. Links to this site open in the same tab, on whatever domain it's served from.
+// Replies are meant to be plain text, but some models add Markdown anyway; show it as plain text.
+function plain(text: string): string {
+  return text
+    .replace(/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, "$2")
+    .replace(/\*\*|__/g, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ");
+}
+
 function Linkified({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s)]+[^\s).,!?])/g);
+  const parts = plain(text).split(/(https?:\/\/[^\s)]+[^\s).,!?])/g);
   return (
     <>
       {parts.map((part, i) => {

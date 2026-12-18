@@ -105,8 +105,8 @@ export default function RootLayout({
           <Footer />
           <WhatsAppButton />
           <MobileBookingBar />
-          {/* The chat assistant needs an Anthropic API key; without one the site shows no chat button. */}
-          {process.env.ANTHROPIC_API_KEY && <ChatAssistant />}
+          {/* The chat assistant needs an Anthropic or OpenRouter API key; without one the site shows no chat button. */}
+          {(process.env.ANTHROPIC_API_KEY || process.env.OPENROUTER_API_KEY) && <ChatAssistant />}
         </BookingDialogProvider>
         <ClickTracking />
         <Analytics />
