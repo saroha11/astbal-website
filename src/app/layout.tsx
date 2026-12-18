@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import MobileBookingBar from "@/components/layout/MobileBookingBar";
+import ChatAssistant from "@/components/layout/ChatAssistant";
 import ClickTracking from "@/components/layout/ClickTracking";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -104,6 +105,8 @@ export default function RootLayout({
           <Footer />
           <WhatsAppButton />
           <MobileBookingBar />
+          {/* The chat assistant needs an Anthropic API key; without one the site shows no chat button. */}
+          {process.env.ANTHROPIC_API_KEY && <ChatAssistant />}
         </BookingDialogProvider>
         <ClickTracking />
         <Analytics />

@@ -1,0 +1,161 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { assistantSystemPrompt } from "@/lib/assistant/knowledge";
+import { checkDates, checkDatesInput, checkDatesTool } from "@/lib/assistant/checkDates";
+import { siteConfig } from "@/data/siteConfig";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MODEL = "claude-opus-5-5";
+const MAX_TOOL_ROUNDS = 4;
+const FALLBACK = `Sorry, I can't answer right now. Please message us on WhatsApp and we'll reply quickly: https://wa.me/${siteConfig.whatsapp}`;
+
+// The browser sends the visible conversation: alternating user/assistant text, ending with the guest's message.
+const bodySchema = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
+    .min(1)
+    .max(30),
+});
+
+// Light per-IP limit so one visitor can't run up the bill. Per server instance, so approximate.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 20;
+const hits = new Map<string, number[]>();
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > MAX_REQUESTS;
+}
+
+let client: Anthropic | null = null;
+
+// Servers run on UTC; guests think in India time ("tonight", "this weekend").
+function todayInIndia(): string {
+  const now = new Date();
+  const long = now.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const iso = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // YYYY-MM-DD
+  return `${long} (${iso})`;
+}
+
+export async function POST(request: Request) {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return Response.json({ error: "Chat is not configured" }, { status: 503 });
+  }
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (rateLimited(ip)) {
+    return Response.json({ error: "Too many messages. Please try again in a few minutes." }, { status: 429 });
+  }
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Invalid request" }, { status: 400 });
+
+  // Keep the last 12 turns, starting on a guest message; the last one must be the guest's.
+  let history = parsed.data.messages.slice(-12);
+  while (history.length && history[0].role !== "user") history = history.slice(1);
+  if (!history.length || history[history.length - 1].role !== "user") {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
+  if (history[history.length - 1].content.length > 1000) {
+    return Response.json({ error: "Message too long" }, { status: 400 });
+  }
+
+  client ??= new Anthropic();
+  const anthropic = client;
+  const messages: Anthropic.Beta.BetaMessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
+  const encoder = new TextEncoder();
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let wrote = false;
+      const write = (text: string) => {
+        controller.enqueue(encoder.encode(text));
+        wrote = true;
+      };
+
+      try {
+        for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+          let separated = !wrote;
+          const turn = anthropic.beta.messages.stream({
+            model: MODEL,
+            max_tokens: 8000,
+            output_config: { effort: "low" },
+            // Re-run on a fallback model if this one declines; see the server-side fallback docs.
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default",
+            cache_control: { type: "ephemeral" },
+            system: [
+              { type: "text", text: assistantSystemPrompt },
+              // Changes daily, so it sits after the cached knowledge.
+              { type: "text", text: `Today is ${todayInIndia()} in India.` },
+            ],
+            tools: [{ ...checkDatesTool, eager_input_streaming: true }],
+            messages,
+          });
+
+          turn.on("text", (delta) => {
+            if (!separated) {
+              write("\n\n");
+              separated = true;
+            }
+            write(delta);
+          });
+
+          const message = await turn.finalMessage();
+          if (message.stop_reason === "refusal") {
+            if (!wrote) write(FALLBACK);
+            break;
+          }
+
+          const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+          if (toolUses.length === 0) break;
+          if (message.stop_reason === "max_tokens") throw new Error("Tool input cut off at max_tokens");
+          if (round === MAX_TOOL_ROUNDS) throw new Error("Too many tool rounds");
+
+          messages.push({ role: "assistant", content: message.content });
+          const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+          for (const use of toolUses) {
+            const input = checkDatesInput.safeParse(use.input);
+            if (use.name !== checkDatesTool.name || !input.success) {
+              results.push({
+                type: "tool_result",
+                tool_use_id: use.id,
+                is_error: true,
+                content: `Invalid input. Expected {"check_in": "YYYY-MM-DD", "check_out": "YYYY-MM-DD", "guests"?: number}.`,
+              });
+              continue;
+            }
+            try {
+              results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(await checkDates(input.data)) });
+            } catch (err) {
+              console.error("check_dates failed:", err);
+              results.push({
+                type: "tool_result",
+                tool_use_id: use.id,
+                is_error: true,
+                content: "Availability could not be checked right now. Suggest asking on WhatsApp.",
+              });
+            }
+          }
+          messages.push({ role: "user", content: results });
+        }
+      } catch (err) {
+        if (err instanceof Anthropic.RateLimitError) console.error("Chat rate limited by the API");
+        else if (err instanceof Anthropic.APIError) console.error(`Chat API error ${err.status}:`, err.message);
+        else console.error("Chat error:", err);
+        write(wrote ? `\n\n${FALLBACK}` : FALLBACK);
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
