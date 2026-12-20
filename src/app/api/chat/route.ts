@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { assistantSystemPrompt } from "@/lib/assistant/knowledge";
 import { checkDatesTool, runCheckDatesTool } from "@/lib/assistant/checkDates";
-import { streamOpenRouterReply } from "@/lib/assistant/openrouter";
+import { freeProviderNames, streamFreeReply } from "@/lib/assistant/freeModels";
 import { siteConfig } from "@/data/siteConfig";
 
 export const dynamic = "force-dynamic";
@@ -45,13 +45,14 @@ function todayInIndia(): string {
 
 // Health check: says which engine the chat would use, never any key.
 export function GET() {
-  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENROUTER_API_KEY ? "openrouter" : null;
-  return Response.json({ configured: provider !== null, provider }, { headers: { "Cache-Control": "no-store" } });
+  const free = freeProviderNames();
+  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : free.length ? "free" : null;
+  return Response.json({ configured: provider !== null, provider, free }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  // Claude when an Anthropic key is set, otherwise a free OpenRouter model.
-  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENROUTER_API_KEY ? "openrouter" : null;
+  // Claude when an Anthropic key is set, otherwise free models (OpenRouter, Groq, Gemini: whichever have keys).
+  const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : freeProviderNames().length ? "free" : null;
   if (!provider) {
     return Response.json({ error: "Chat is not configured" }, { status: 503 });
   }
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
 
   const encoder = new TextEncoder();
 
-  if (provider === "openrouter") {
+  if (provider === "free") {
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         let wrote = false;
@@ -85,9 +86,9 @@ export async function POST(request: Request) {
           wrote = true;
         };
         try {
-          await streamOpenRouterReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, write);
+          await streamFreeReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, write);
         } catch (err) {
-          console.error("Chat error (OpenRouter):", err);
+          console.error("Chat error (free models):", err);
           write(wrote ? `\n\n${FALLBACK}` : FALLBACK);
         } finally {
           controller.close();

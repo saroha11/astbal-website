@@ -20,6 +20,19 @@ npm run dev
 | `ADMIN_USER` | Admin username (default `admin`) |
 | `SESSION_SECRET` | Optional; signs the login cookie (defaults to `ADMIN_PASSWORD`). Use a long random string. |
 
+### Chat assistant (optional)
+
+The "Ask the ASTBAL assistant" button appears when at least one of these keys is set. Claude is used if its key is set; otherwise free models, tried in this order, so when one runs out for the day the next answers:
+
+| Variable | Where to get it (free unless noted) |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | console.anthropic.com (paid). Takes priority over the free ones. |
+| `OPENROUTER_API_KEY` | openrouter.ai: free models allow 50 requests a day (1,000 after a one-time $10 credit purchase). |
+| `GROQ_API_KEY` | console.groq.com, no card needed. |
+| `GEMINI_API_KEY` | aistudio.google.com → Get API key, no card needed. |
+
+Optional model overrides, comma-separated: `OPENROUTER_MODEL`, `GROQ_MODEL`, `GEMINI_MODEL`. After adding or changing a key in Vercel, redeploy so it takes effect. `GET /api/chat` shows which providers are set up (never the keys).
+
 ## Database
 
 Run `supabase-schema.sql` in the Supabase SQL editor. RLS is enabled with no
