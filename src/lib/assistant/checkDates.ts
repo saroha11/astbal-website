@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { differenceInCalendarDays, format, parseISO, isValid } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO, isValid } from "date-fns";
 import pricing from "@/data/pricing.json";
 import { calculateTotalPrice } from "@/lib/bookingEngine";
 import { hasBlockedNight } from "@/lib/bookingRules";
@@ -55,7 +55,7 @@ export async function checkDates(input: z.infer<typeof checkDatesInput>): Promis
   const { check_in, check_out } = input;
   const guests = input.guests ?? accommodation.baseGuests;
   const nights = differenceInCalendarDays(parseISO(check_out), parseISO(check_in));
-  const today = format(new Date(), "yyyy-MM-dd");
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
   if (check_in < today) return { available: false, reason: "Check-in date is in the past." };
   if (nights < accommodation.minNights || nights > accommodation.maxNights) {
@@ -79,6 +79,22 @@ export async function checkDates(input: z.infer<typeof checkDatesInput>): Promis
     accommodation_total_inr: quote.total,
     booking_link: `${siteConfig.url}/book?checkIn=${check_in}&checkOut=${check_out}&guests=${guests}`,
   };
+}
+
+// The chat shortcut checks the coming Saturday night, including today if it's Saturday.
+export async function weekendAnswer(): Promise<string> {
+  const today = parseISO(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }));
+  const saturday = addDays(today, 6 - today.getDay());
+  const sunday = addDays(saturday, 1);
+  const stay = await checkDates({
+    check_in: format(saturday, "yyyy-MM-dd"),
+    check_out: format(sunday, "yyyy-MM-dd"),
+  });
+  const dates = format(saturday, "EEEE, d MMM") + " to " + format(sunday, "EEEE, d MMM");
+  if (!stay.available) return dates + " is unavailable. Check other dates here. " + siteConfig.url + "/book";
+  return dates + " is currently available. One night for " + stay.guests +
+    " guests costs ₹" + Number(stay.accommodation_total_inr).toLocaleString("en-IN") +
+    " before extras. Send a request for the team to confirm. " + stay.booking_link;
 }
 
 // Runs a tool call from either chat provider: validates the model's input, never throws.

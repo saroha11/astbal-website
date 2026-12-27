@@ -91,7 +91,7 @@ export default function ChatAssistant({ compact = false }: { compact?: boolean }
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history.slice(-12) }),
       });
       if (!res.ok || !res.body) {
         setReply(ERRORS[res.status] ?? FALLBACK);

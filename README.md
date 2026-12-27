@@ -33,6 +33,10 @@ The "Ask the ASTBAL assistant" button appears when at least one of these keys is
 
 Optional model overrides, comma-separated: `OPENROUTER_MODEL`, `GROQ_MODEL`, `GEMINI_MODEL`. After adding or changing a key in Vercel, redeploy so it takes effect. `GET /api/chat` shows which providers are set up (never the keys).
 
+Common guest questions use the published FAQs directly. The weekend shortcut checks the next Saturday night in India against the booking calendar for the default guest count. Other questions can use OpenRouter, which tries up to two configured `:free` preferences and defaults to `openrouter/free`. A provider failure falls back to booking guidance or a WhatsApp handoff.
+
+To verify the live chat, check the `X-Astbal-Reply` response header on `POST /api/chat`. Expect `faq` for "Can we bring our dog?", `calendar` for "Is this weekend free?" and `model` for a successful free model reply. A `help-*` response indicates a fallback.
+
 ## Database
 
 Run `supabase-schema.sql` in the Supabase SQL editor. RLS is enabled with no

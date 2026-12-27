@@ -37,11 +37,12 @@ function providers(): Provider[] {
   const env = process.env;
   const all: Provider[] = [];
   if (env.OPENROUTER_API_KEY) {
+    const preferred = list(env.OPENROUTER_MODEL, []).filter(m => m.endsWith(":free"));
     all.push({
       name: "OpenRouter",
       url: "https://openrouter.ai/api/v1/chat/completions",
-      key: env.OPENROUTER_API_KEY,
-      models: list(env.OPENROUTER_MODEL, ["z-ai/glm-5.3:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"]),
+      key: env.OPENROUTER_API_KEY.trim(),
+      models: [...preferred.slice(0, 2), "openrouter/free"],
       openrouter: true,
     });
   }
@@ -80,7 +81,7 @@ function targets(): Target[] {
 // Per server instance, so approximate; it only saves a wasted call to a provider that just refused.
 const coolingUntil = new Map<string, number>();
 
-class ProviderError extends Error {
+export class ProviderError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
   }
@@ -91,17 +92,20 @@ async function completion(
   target: Target,
   messages: ChatMessage[],
   write: (text: string) => void,
+  signal: AbortSignal,
 ): Promise<{ text: string; toolCalls: ToolCall[]; finishReason: string | null }> {
   const { provider } = target;
   const res = await fetch(provider.url, {
     method: "POST",
+    signal,
     headers: {
       Authorization: `Bearer ${provider.key}`,
       "Content-Type": "application/json",
       ...(provider.openrouter && { "HTTP-Referer": siteConfig.url, "X-Title": siteConfig.name }),
     },
     body: JSON.stringify({
-      ...(provider.openrouter ? { models: target.models, reasoning: { exclude: true } } : { model: target.models[0] }),
+      ...(target.models.length > 1 ? { models: target.models } : { model: target.models[0] }),
+      ...(provider.openrouter && { reasoning: { exclude: true } }),
       messages,
       tools,
       stream: true,
@@ -109,8 +113,8 @@ async function completion(
     }),
   });
   if (!res.ok || !res.body) {
-    const detail = (await res.text().catch(() => "")).slice(0, 300);
-    throw new ProviderError(`${target.id} ${res.status}: ${detail}`, res.status);
+    await res.body?.cancel();
+    throw new ProviderError(target.id, res.status);
   }
 
   const calls: ToolCall[] = [];
@@ -134,7 +138,7 @@ async function completion(
       const chunk = JSON.parse(data);
       const error = Array.isArray(chunk) ? chunk[0]?.error : chunk.error;
       if (error) {
-        throw new ProviderError(`${target.id} stream error: ${error.message ?? JSON.stringify(error)}`, Number(error.code) || 500);
+        throw new ProviderError(target.id, Number(error.code) || 500);
       }
       const choice = chunk.choices?.[0];
       if (!choice) continue;
@@ -160,24 +164,24 @@ async function completion(
 
 // Tries each target until one answers. Moves on only if the failed one wrote nothing, so a guest
 // never sees half an answer followed by a second one.
-async function completionWithFallback(messages: ChatMessage[], write: (text: string) => void) {
+async function completionWithFallback(messages: ChatMessage[], write: (text: string) => void, signal: AbortSignal) {
   const now = Date.now();
   const all = targets();
   const ready = all.filter((t) => (coolingUntil.get(t.id) ?? 0) <= now);
-  const order = ready.length ? ready : all; // all cooling down: try them anyway
+  if (!ready.length && all.length) throw new ProviderError("Cooling down", 429);
   let lastError: unknown = new Error("No free model provider is configured");
 
-  for (const target of order) {
+  for (const target of ready) {
     let wrote = false;
     try {
       return await completion(target, messages, (text) => {
         wrote = true;
         write(text);
-      });
+      }, signal);
     } catch (err) {
-      if (wrote) throw err;
+      if (wrote || signal.aborted) throw err;
       if (err instanceof ProviderError && err.status === 429) coolingUntil.set(target.id, Date.now() + COOLDOWN_MS);
-      console.error("Chat provider failed, trying the next:", err instanceof Error ? err.message : err);
+      console.warn("Chat provider unavailable", target.id, err instanceof ProviderError ? err.status : "network");
       lastError = err;
     }
   }
@@ -190,6 +194,7 @@ export async function streamFreeReply(
   history: { role: "user" | "assistant"; content: string }[],
   write: (text: string) => void,
 ): Promise<void> {
+  const signal = AbortSignal.timeout(18000);
   const messages: ChatMessage[] = [{ role: "system", content: system }, ...history];
   let wrote = false;
 
@@ -202,10 +207,13 @@ export async function streamFreeReply(
       }
       write(delta);
       wrote = true;
-    });
+    }, signal);
 
-    if (toolCalls.length === 0) break;
-    if (finishReason === "length") throw new Error("Tool call cut off at max_tokens");
+    if (finishReason === "length" || finishReason === "error") throw new Error("Incomplete reply");
+    if (toolCalls.length === 0) {
+      if (!text.trim()) throw new Error("Empty reply");
+      break;
+    }
     if (round === MAX_TOOL_ROUNDS) throw new Error("Too many tool rounds");
 
     const ids = toolCalls.map((c, i) => c.id || `call_${round}_${i}`);

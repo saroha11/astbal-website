@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { assistantSystemPrompt } from "@/lib/assistant/knowledge";
-import { guestHelp } from "@/lib/assistant/guestHelp";
-import { checkDatesTool, runCheckDatesTool } from "@/lib/assistant/checkDates";
-import { freeProviderNames, streamFreeReply } from "@/lib/assistant/freeModels";
+import { guestHelp, publishedAnswer } from "@/lib/assistant/guestHelp";
+import { checkDatesTool, runCheckDatesTool, weekendAnswer } from "@/lib/assistant/checkDates";
+import { freeProviderNames, ProviderError, streamFreeReply } from "@/lib/assistant/freeModels";
 import { siteConfig } from "@/data/siteConfig";
 
 export const dynamic = "force-dynamic";
@@ -54,9 +54,6 @@ export function GET() {
 export async function POST(request: Request) {
   // Claude when an Anthropic key is set, otherwise free models (OpenRouter, Groq, Gemini: whichever have keys).
   const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : freeProviderNames().length ? "free" : null;
-  if (!provider) {
-    return Response.json({ error: "Chat is not configured" }, { status: 503 });
-  }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (rateLimited(ip)) {
@@ -79,27 +76,36 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const guestQuestion = history[history.length - 1].content;
 
+  function reply(text: string, source: string) {
+    return new Response(text, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Astbal-Reply": source },
+    });
+  }
+
+  const answer = publishedAnswer(guestQuestion);
+  if (answer) return reply(answer, "faq");
+  if (/^is this weekend (free|available)[?!.]*$/i.test(guestQuestion)) {
+    try {
+      return reply(await weekendAnswer(), "calendar");
+    } catch {
+      return reply(guestHelp(guestQuestion), "booking-help");
+    }
+  }
+  if (!provider) return reply(guestHelp(guestQuestion), "help");
+
   if (provider === "free") {
-    const stream = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        let wrote = false;
-        const write = (text: string) => {
-          controller.enqueue(encoder.encode(text));
-          wrote = true;
-        };
-        try {
-          await streamFreeReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, write);
-        } catch (err) {
-          console.error("Chat error (free models):", err);
-          write(wrote ? `\n\n${FALLBACK}` : guestHelp(guestQuestion));
-        } finally {
-          controller.close();
-        }
-      },
-    });
-    return new Response(stream, {
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-    });
+    // A failed stream can include a partial answer or a promise to check dates.
+    // Only send a complete response or the appropriate guest help.
+    let text = "";
+    try {
+      await streamFreeReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, delta => { text += delta; });
+      return reply(text.trim(), "model");
+    } catch (err) {
+      const reason = err instanceof ProviderError ? "upstream-" + err.status
+        : err instanceof Error && err.name === "TimeoutError" ? "timeout" : "unavailable";
+      console.warn("Chat fallback", reason);
+      return reply(guestHelp(guestQuestion), "help-" + reason);
+    }
   }
 
   client ??= new Anthropic();
