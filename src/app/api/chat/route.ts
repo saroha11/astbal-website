@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { assistantSystemPrompt } from "@/lib/assistant/knowledge";
+import { guestHelp } from "@/lib/assistant/guestHelp";
 import { checkDatesTool, runCheckDatesTool } from "@/lib/assistant/checkDates";
 import { freeProviderNames, streamFreeReply } from "@/lib/assistant/freeModels";
 import { siteConfig } from "@/data/siteConfig";
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+  const guestQuestion = history[history.length - 1].content;
 
   if (provider === "free") {
     const stream = new ReadableStream<Uint8Array>({
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
           await streamFreeReply(`${assistantSystemPrompt}\n\nToday is ${todayInIndia()} in India.`, history, write);
         } catch (err) {
           console.error("Chat error (free models):", err);
-          write(wrote ? `\n\n${FALLBACK}` : FALLBACK);
+          write(wrote ? `\n\n${FALLBACK}` : guestHelp(guestQuestion));
         } finally {
           controller.close();
         }
@@ -163,7 +165,7 @@ export async function POST(request: Request) {
         if (err instanceof Anthropic.RateLimitError) console.error("Chat rate limited by the API");
         else if (err instanceof Anthropic.APIError) console.error(`Chat API error ${err.status}:`, err.message);
         else console.error("Chat error:", err);
-        write(wrote ? `\n\n${FALLBACK}` : FALLBACK);
+        write(wrote ? `\n\n${FALLBACK}` : guestHelp(guestQuestion));
       } finally {
         controller.close();
       }
