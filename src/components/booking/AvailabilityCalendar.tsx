@@ -10,6 +10,7 @@ import {
   formatPrice,
 } from "@/lib/bookingEngine";
 import type { BookingDate } from "@/types";
+import AvailabilityError from "./AvailabilityError";
 
 interface AvailabilityCalendarProps {
   onSelectDates: (checkIn: string, checkOut: string) => void;
@@ -32,10 +33,13 @@ export default function AvailabilityCalendar({
     selectedCheckIn ? new Date(selectedCheckIn + "T00:00:00") : new Date()
   );
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
-  const [monthDates, setMonthDates] = useState<BookingDate[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ key: string; dates: BookingDate[] | null }>();
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
+  const key = `${year}-${month}-${attempt}`;
+  const dates = result?.key === key ? result.dates : undefined;
 
   const monthStart = startOfMonth(viewDate);
   const startDay = monthStart.getDay();
@@ -43,10 +47,10 @@ export default function AvailabilityCalendar({
   useEffect(() => {
     let cancelled = false;
     getMonthDates(year, month).then((dates) => {
-      if (!cancelled) setMonthDates(dates);
+      if (!cancelled) setResult({ key, dates });
     });
     return () => { cancelled = true; };
-  }, [year, month]);
+  }, [year, month, key]);
 
   const prevMonth = () => setViewDate(new Date(year, month - 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1));
@@ -61,14 +65,14 @@ export default function AvailabilityCalendar({
 
   const bookingDateMap = useMemo(() => {
     const map = new Map<string, BookingDate>();
-    for (const bd of monthDates) map.set(bd.date, bd);
+    for (const bd of dates ?? []) map.set(bd.date, bd);
     return map;
-  }, [monthDates]);
+  }, [dates]);
 
   // A stay needs every night from check-in up to (not including) check-out to be free.
   // The check-out day itself may be booked: the next guest arrives that afternoon.
   const hasBookedNight = (from: string, to: string) =>
-    monthDates.some((bd) => bd.status === "booked" && bd.date >= from && bd.date < to);
+    dates?.some((bd) => bd.status === "booked" && bd.date >= from && bd.date < to);
 
   const canCheckOutOn = (dateStr: string) =>
     !!selectedCheckIn && !selectedCheckOut && dateStr > selectedCheckIn && !hasBookedNight(selectedCheckIn, dateStr);
@@ -83,6 +87,7 @@ export default function AvailabilityCalendar({
   };
 
   const daysInMonth = eachDayOfInterval({ start: monthStart, end: endOfMonth(viewDate) });
+  if (dates === null) return <AvailabilityError retry={() => setAttempt(n => n + 1)} />;
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-stone-100 p-4 sm:p-6">

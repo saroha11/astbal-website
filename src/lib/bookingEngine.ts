@@ -50,21 +50,24 @@ export function getBookingDate(dateStr: string, booked: Set<string>): BookingDat
 }
 
 // Booked nights come from the public availability API (one request per month view).
-export async function getBookedDates(from: string, to: string): Promise<Set<string>> {
+// An empty set means the farm is free. Use null when availability is unknown.
+export async function getBookedDates(from: string, to: string): Promise<Set<string> | null> {
   try {
     const res = await fetch(`/api/availability?from=${from}&to=${to}`);
-    if (!res.ok) return new Set();
+    if (!res.ok) return null;
     const json: { booked: string[] } = await res.json();
+    if (!Array.isArray(json?.booked) || !json.booked.every(d => typeof d === "string")) return null;
     return new Set(json.booked);
   } catch {
-    return new Set();
+    return null;
   }
 }
 
-export async function getMonthDates(year: number, month: number): Promise<BookingDate[]> {
+export async function getMonthDates(year: number, month: number): Promise<BookingDate[] | null> {
   const first = format(new Date(year, month, 1), "yyyy-MM-dd");
   const last = format(new Date(year, month + 1, 0), "yyyy-MM-dd");
   const booked = await getBookedDates(first, last);
+  if (!booked) return null;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);

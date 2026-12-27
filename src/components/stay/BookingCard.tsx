@@ -9,6 +9,7 @@ import { Clock, Minus, Plus, Sun, X } from "lucide-react";
 import { calculateTotalPrice, formatPrice, getBlockedDates, getBookedDates } from "@/lib/bookingEngine";
 import { siteConfig } from "@/data/siteConfig";
 import pricing from "@/data/pricing.json";
+import AvailabilityError from "@/components/booking/AvailabilityError";
 
 const { accommodation } = pricing;
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
@@ -30,7 +31,8 @@ export default function BookingCard({
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [guests, setGuests] = useState(accommodation.baseGuests);
   const [calendarOpen, setCalendarOpen] = useState(startOpen);
-  const [booked, setBooked] = useState<Set<string>>(() => getBlockedDates());
+  const [booked, setBooked] = useState<Set<string> | null>();
+  const [attempt, setAttempt] = useState(0);
   const [wide, setWide] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -40,12 +42,14 @@ export default function BookingCard({
     return d;
   }, []);
 
-  // Booked nights for the next 6 months (one request), merged with manually blocked dates
+  // Match the range offered by the date picker.
   useEffect(() => {
-    getBookedDates(ymd(today), ymd(addDays(today, 183))).then((nights) =>
-      setBooked((prev) => new Set([...prev, ...nights]))
-    );
-  }, [today]);
+    let cancelled = false;
+    getBookedDates(ymd(today), ymd(addDays(today, 365))).then((nights) => {
+      if (!cancelled) setBooked(nights && new Set([...getBlockedDates(), ...nights]));
+    });
+    return () => { cancelled = true; };
+  }, [today, attempt]);
 
   // Two months side by side on wider screens, one on phones
   useEffect(() => {
@@ -70,6 +74,13 @@ export default function BookingCard({
       document.removeEventListener("keydown", onKey);
     };
   }, [calendarOpen]);
+
+  if (booked === null) return (
+    <div id={id} className="scroll-mt-28">
+      <AvailabilityError retry={() => { setBooked(undefined); setAttempt(n => n + 1); }} />
+    </div>
+  );
+  if (!booked) return <p role="status" id={id} className="p-5 text-stone-600">Checking dates…</p>;
 
   // Every night from check-in up to (not including) the given day must be free
   const nightsFree = (from: Date, to: Date) => {
