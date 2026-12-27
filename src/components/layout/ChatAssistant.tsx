@@ -50,7 +50,7 @@ function Linkified({ text }: { text: string }) {
   );
 }
 
-export default function ChatAssistant() {
+export default function ChatAssistant({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -132,10 +132,10 @@ export default function ChatAssistant() {
             whileTap={{ scale: 0.95 }}
             aria-label="Ask the ASTBAL assistant"
             // Phones: above the sticky booking bar. Desktop: above the WhatsApp button.
-            className="fixed z-50 right-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-24 flex items-center gap-2 rounded-full bg-stone-900 text-white pl-3.5 pr-4 h-12 shadow-lg hover:bg-stone-800 transition-colors"
+            className={compact ? "fixed z-40 right-3 bottom-3 sm:right-5 sm:bottom-5 grid place-items-center size-11 rounded-full bg-[#244735] text-white shadow-md hover:bg-[#365d48]" : "fixed z-50 right-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-24 flex items-center gap-2 rounded-full bg-stone-900 text-white pl-3.5 pr-4 h-12 shadow-lg hover:bg-stone-800 transition-colors"}
           >
             <Bot className="w-5 h-5" />
-            <span className="text-sm font-semibold">Ask us</span>
+            {!compact && <span className="text-sm font-semibold">Ask us</span>}
           </motion.button>
         )}
       </AnimatePresence>

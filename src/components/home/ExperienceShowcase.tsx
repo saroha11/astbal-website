@@ -1,86 +1,32 @@
-"use client";
-
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import experiences from "@/data/experiences.json";
+import { ArrowUpRight } from "lucide-react";
 
-const showcaseExperiences = experiences.slice(0, 3);
+const activities = [
+  { title: "Meet the horses", href: "/horse-riding-near-delhi", photo: "/images/gallery/chestnut-gallop.jpg", alt: "Chestnut horse galloping across the riding arena", text: "Take a lesson in the arena or let a trainer lead you through the fields." },
+  { title: "Walk the orchard", href: "/experiences#guava-orchard", photo: "/images/gallery/guava-fruit.jpg", alt: "Green guavas ripening on a branch", text: "Follow the rows of guava trees and pick the fruit when it’s in season." },
+  { title: "Try the potter’s wheel", href: "/experiences#pottery", photo: "/images/experiences/pottery.jpg", alt: "Hands shaping a clay pot on the wheel", text: "Sit down at the wheel and shape a small bowl or cup from wet clay." },
+];
 
 export default function ExperienceShowcase() {
   return (
-    <section className="py-16 sm:py-20 bg-stone-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 sm:mb-16">
-          <motion.span
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-green-600 font-semibold text-xs sm:text-sm uppercase tracking-widest"
-          >
-            Unforgettable Moments
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-2xl sm:text-3xl lg:text-4xl font-bold mt-2 text-stone-900" style={{ fontFamily: "var(--font-heading)" }}
-          >
-            Experiences at ASTBAL
-          </motion.h2>
+    <section id="why-astbal" className="bg-[#eeefe5] scroll-mt-20">
+      <div className="mx-auto max-w-[1600px] px-[5%] py-12 lg:py-20">
+        <div className="flex flex-wrap items-baseline justify-between sm:pr-7 lg:pr-0 gap-4 mb-7 lg:mb-10">
+          <h2 className="text-4xl sm:text-5xl tracking-[-0.045em]">Life on the farm</h2>
+          <Link href="/experiences" className="inline-flex gap-3 items-center border-b pb-1 text-sm font-medium">All experiences <ArrowUpRight size={17} /></Link>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {showcaseExperiences.map((exp, index) => (
-            <motion.div
-              key={exp.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.15 }}
-              className="group relative h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer"
-            >
-              <Image
-                src={exp.image}
-                alt={exp.title}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, 33vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
-                <h3 className="text-lg sm:text-xl font-bold text-white mb-1" style={{ fontFamily: "var(--font-heading)" }}>
-                  {exp.title}
-                </h3>
-                <p className="text-white/70 text-sm mb-2">{exp.subtitle}</p>
-                <p className="text-white/90 text-xs leading-relaxed line-clamp-2">
-                  {exp.description}
-                </p>
+        <div className="grid gap-8 md:gap-5 lg:gap-8 md:grid-cols-3">
+          {activities.map(activity => (
+            <Link key={activity.href} href={activity.href} className="group">
+              <div className="relative aspect-[1.45] overflow-hidden rounded-[5px]">
+                <Image src={activity.photo} alt={activity.alt} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover motion-safe:transition-transform duration-700 motion-safe:group-hover:scale-105" />
               </div>
-              <Link
-                href={exp.id === "horse-riding" ? "/horse-riding-near-delhi" : `/experiences#${exp.id}`}
-                className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
-                aria-label={`Explore ${exp.title}`}
-              />
-            </motion.div>
+              <h3 className="mt-5 text-2xl lg:text-[28px] tracking-tight flex items-center justify-between">{activity.title}<ArrowUpRight className="shrink-0" size={19} /></h3>
+              <p className="mt-2 text-[#505d50] text-[15px] leading-relaxed max-w-[42ch]">{activity.text}</p>
+            </Link>
           ))}
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center mt-10"
-        >
-          <Link
-            href="/experiences"
-            className="inline-flex items-center gap-2 text-green-600 font-semibold hover:text-green-700 transition-colors group text-sm sm:text-base"
-          >
-            View All Experiences
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </motion.div>
       </div>
     </section>
   );

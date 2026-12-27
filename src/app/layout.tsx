@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import GuestActions from "@/components/layout/GuestActions";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import WhatsAppButton from "@/components/layout/WhatsAppButton";
-import MobileBookingBar from "@/components/layout/MobileBookingBar";
-import ChatAssistant from "@/components/layout/ChatAssistant";
 import { freeProviderNames } from "@/lib/assistant/freeModels";
 import ClickTracking from "@/components/layout/ClickTracking";
 import { Analytics } from "@vercel/analytics/next";
@@ -34,11 +32,11 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: "ASTBAL",
-    images: [{ url: "/images/hero/farm-aerial.jpg", width: 1920, height: 1080, alt: "Aerial view of the ASTBAL farm" }],
+    images: [{ url: "/images/property/bedroom.jpg", width: 1280, height: 960, alt: "Queen bedroom in the ASTBAL container house" }],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/images/hero/farm-aerial.jpg"],
+    images: ["/images/property/bedroom.jpg"],
   },
 };
 
@@ -94,12 +92,9 @@ export default function RootLayout({
         <BookingDialogProvider>
           <Navbar />
           {/* Pad the bottom on phones so the sticky Book/WhatsApp bar never hides content */}
-          <main className="flex-1 pb-16 lg:pb-0">{children}</main>
+          <main className="flex-1 pb-16 has-[.home-page]:pb-0 lg:pb-0">{children}</main>
           <Footer />
-          <WhatsAppButton />
-          <MobileBookingBar />
-          {/* The chat assistant needs an Anthropic or OpenRouter API key; without one the site shows no chat button. */}
-          {(process.env.ANTHROPIC_API_KEY || freeProviderNames().length > 0) && <ChatAssistant />}
+          <GuestActions chatEnabled={Boolean(process.env.ANTHROPIC_API_KEY || freeProviderNames().length)} />
         </BookingDialogProvider>
         <ClickTracking />
         <Analytics />

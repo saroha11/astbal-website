@@ -1,65 +1,30 @@
-import Link from "next/link";
-import { ChevronDown, PawPrint, ShieldCheck } from "lucide-react";
-import { BookNowButton } from "@/components/booking/BookingDialog";
-import HeroSlideshow from "@/components/home/HeroSlideshow";
-
-// Only claims that are true today. Add a rating here once there are real reviews.
-const trustBadges = ["Free cancellation", "WhatsApp confirmation", "Pay after we confirm", "No hidden charges"];
+﻿import Link from "next/link";
+import { ArrowUpRight, MapPin, Users, PawPrint } from "lucide-react";
+import pricing from "@/data/pricing.json";
+import HeroSlideshow from "./HeroSlideshow";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-[88vh] flex items-center justify-center overflow-hidden bg-stone-900">
-      {/* The farm from day to night: photos fade into each other (first one preloaded) */}
-      <HeroSlideshow />
-
-      <div className="relative z-10 text-center px-5 sm:px-6 w-full max-w-4xl mx-auto pt-24 pb-20 [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
-        <h1
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-4"
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
-          Your own <span className="text-green-400">private farm</span>, an hour from Delhi
-        </h1>
-        <p className="text-base sm:text-xl text-white/90 max-w-2xl mx-auto mb-4 leading-relaxed">
-          Ride horses, pick guavas from the orchard and unwind in a cosy container house.
+    <section className="mx-auto max-w-[1600px] px-[5%] pt-6 lg:pt-[4vw] pb-11 lg:pb-[4vw] grid gap-6 lg:gap-0 lg:grid-cols-[38%_62%] items-center">
+      <div className="sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-8 lg:pr-7 lg:pb-12">
+        <p className="flex items-center gap-2.5 sm:max-lg:col-span-2 text-[#6f593b] text-[11px] uppercase tracking-[0.2em] font-semibold">
+          <MapPin size={15} strokeWidth={1.7} /> Haryana, India
         </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-8 text-white/90 text-sm">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4" /> Entire farm, one group at a time
-          </span>
-          <span className="flex items-center gap-1.5">
-            <PawPrint className="w-4 h-4" /> Pets welcome
-          </span>
+        <h1 className="my-4 lg:my-6 text-[clamp(2.85rem,12.5vw,4rem)] lg:text-[clamp(3.65rem,5.9vw,5.9rem)] leading-[1.04] tracking-[-0.05em]">
+          A farm stay<br /><em className="text-[#62704a] font-normal">near Delhi.</em>
+        </h1>
+        <p className="text-[15px] lg:text-[17px] leading-[1.7] text-[#4c584e] max-w-[36ch] sm:max-lg:self-center">
+          Stay in a container house among horses and guava trees. The whole farm is yours, just an hour from Delhi.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 text-sm">
+          <span className="flex items-center gap-2"><Users size={17} />Up to {pricing.accommodation.maxGuests} guests</span>
+          <Link className="flex items-center gap-2 hover:underline underline-offset-4" href="/pet-friendly-farm-stay-near-delhi"><PawPrint size={17} />Pets welcome</Link>
         </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <BookNowButton location="hero" className="w-full sm:w-auto bg-green-600 text-white px-10 py-4 rounded-full text-lg font-semibold hover:bg-green-700 transition-colors shadow-xl">
-            Check Dates
-          </BookNowButton>
-          <Link
-            href="/accommodation"
-            className="w-full sm:w-auto bg-white/15 backdrop-blur-sm text-white border border-white/40 px-8 py-4 rounded-full text-lg font-semibold hover:bg-white/25 transition-colors"
-          >
-            See the stay
-          </Link>
-        </div>
-
-        <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 mt-7 text-xs sm:text-sm text-white/85">
-          {trustBadges.map((badge) => (
-            <li key={badge} className="flex items-center gap-1.5">
-              <span className="text-green-400">✓</span> {badge}
-            </li>
-          ))}
-        </ul>
+        <Link href="/accommodation" className="mt-6 lg:mt-9 justify-self-start inline-flex gap-5 items-center text-[15px] font-semibold border-b pb-1 hover:text-[#62704a]">
+          Explore the stay <ArrowUpRight size={18} />
+        </Link>
       </div>
-
-      <a
-        href="#why-astbal"
-        className="absolute z-20 hidden sm:block bottom-4 left-1/2 -translate-x-1/2 text-white/70 hover:text-white motion-safe:animate-bounce"
-        aria-label="Scroll down"
-      >
-        <ChevronDown className="w-8 h-8" />
-      </a>
+      <HeroSlideshow />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { TreePine, MessageCircle, Mail, MapPin } from "lucide-react";
+import Wordmark from "./Wordmark";
+import { MessageCircle, Mail, MapPin } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 
 const quickLinks = [
@@ -23,25 +24,19 @@ const experienceLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-foreground text-white">
+    <footer className="bg-[#19372b] text-[#faf9f3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <TreePine className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-2xl font-heading font-bold tracking-wide">
-                ASTBAL
-              </span>
-            </Link>
-            <p className="text-white/60 text-sm leading-relaxed">
+            <Wordmark />
+            <p className="text-white/80 text-sm leading-relaxed">
               A private farm stay in Haryana, about an hour from Delhi. Bring your dog, meet the horses and spend the night in our container house.
             </p>
             <div className="flex gap-3">
               {siteConfig.socials.instagram && (
                 <a
+                  aria-label="ASTBAL on Instagram"
                   href={siteConfig.socials.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -71,7 +66,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-white/60 hover:text-primary transition-colors text-sm"
+                    className="text-white/80 hover:text-primary transition-colors text-sm"
                   >
                     {link.label}
                   </Link>
@@ -88,7 +83,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-white/60 hover:text-primary transition-colors text-sm"
+                    className="text-white/80 hover:text-primary transition-colors text-sm"
                   >
                     {link.label}
                   </Link>
@@ -103,17 +98,17 @@ export default function Footer() {
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-white/60 text-sm">{siteConfig.address}</span>
+                <span className="text-white/80 text-sm">{siteConfig.address}</span>
               </li>
               <li className="flex items-center gap-3">
                 <MessageCircle className="w-5 h-5 text-primary shrink-0" />
-                <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-primary text-sm">
+                <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-white/80 hover:text-primary text-sm">
                   WhatsApp us
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-primary shrink-0" />
-                <a href={`mailto:${siteConfig.email}`} className="text-white/60 hover:text-primary text-sm">
+                <a href={`mailto:${siteConfig.email}`} className="text-white/80 hover:text-primary text-sm">
                   {siteConfig.email}
                 </a>
               </li>
@@ -123,7 +118,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-sm">
+          <p className="text-white/70 text-sm">
             © {new Date().getFullYear()} ASTBAL Farm & Retreat. All rights reserved.
           </p>
           <p className="text-white/40 text-sm">

@@ -5,7 +5,7 @@ import { galleryImages } from "@/data/gallery";
 export default function sitemap(): MetadataRoute.Sitemap {
   // Omit lastModified until we have real per-page edit dates.
   const pages: Record<string, string[]> = {
-    "/": ["/images/hero/farm-aerial.jpg", "/images/gallery/farm-dusk.jpg"],
+    "/": ["/images/property/bedroom.jpg", "/images/property/container-entrance.jpg", "/images/gallery/chestnut-gallop.jpg", "/images/gallery/guava-fruit.jpg", "/images/experiences/pottery.jpg"],
     "/accommodation": ["/images/property/bedroom.jpg", "/images/property/container-front.jpg", "/images/property/bedroom-side.jpg"],
     "/experiences": ["/images/experiences/pottery.jpg", "/images/gallery/guava-fruit.jpg"],
     "/gallery": galleryImages.filter(photo => !photo.video).map(photo => photo.src),
