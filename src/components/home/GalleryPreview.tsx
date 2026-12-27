@@ -6,11 +6,11 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 const images = [
-  { src: "/images/gallery/lit-tree-night.jpg", alt: "The lit-up tree by the container house at night", span: "row-span-2" },
+  { src: "/images/property/container-entrance.jpg", alt: "Our Labrador in the doorway of the container house", span: "row-span-2", href: "/pet-friendly-farm-stay-near-delhi" },
   { src: "/images/gallery/chestnut-gallop.jpg", alt: "Chestnut horse galloping in the arena", span: "" },
   { src: "/images/gallery/farm-dusk.jpg", alt: "The lawn and farmhouse at dusk", span: "" },
-  { src: "/images/dogs/labrador.jpg", alt: "Labradors", span: "" },
   { src: "/images/experiences/guava-orchard.jpg", alt: "Guava Orchard", span: "row-span-2" },
+  { src: "/images/property/bedroom.jpg", alt: "The queen bedroom inside the container house", span: "", href: "/accommodation" },
   { src: "/images/gallery/horse-white.jpg", alt: "White Horse", span: "" },
 ];
 
@@ -45,7 +45,7 @@ export default function GalleryPreview() {
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 auto-rows-[200px] sm:auto-rows-[220px]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-[170px] sm:auto-rows-[210px]">
           {images.map((img, index) => (
             <motion.div
               key={img.src}
@@ -55,14 +55,10 @@ export default function GalleryPreview() {
               transition={{ delay: index * 0.08 }}
               className={`relative rounded-xl sm:rounded-2xl overflow-hidden group cursor-pointer ${img.span}`}
             >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-                sizes="(max-width: 640px) 50vw, 33vw"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+              <Link href={img.href ?? "/gallery"} className="absolute inset-0 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white">
+                <Image src={img.src} alt={img.alt} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 1023px) 50vw, 25vw" />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+              </Link>
             </motion.div>
           ))}
         </div>

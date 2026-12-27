@@ -108,11 +108,11 @@ export default function HeroSlideshow() {
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/65" />
 
       {/* Which photo is showing, with dots to jump between them */}
-      <div className="absolute bottom-5 right-4 sm:right-6 z-10 flex items-center gap-3">
-        <span className="hidden sm:block text-xs text-white/75 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
+      <div className="absolute bottom-4 left-3 sm:left-6 z-20 flex items-center gap-3">
+        <span className="hidden lg:block text-xs text-white/75 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
           {slides[active].label}
         </span>
-        <div className="flex gap-1.5">
+        <div className="flex">
           {slides.map((slide, i) => (
             <button
               key={slide.src}
@@ -120,8 +120,10 @@ export default function HeroSlideshow() {
               onClick={() => show(i)}
               aria-label={`Show photo: ${slide.label}`}
               aria-current={i === active}
-              className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"}`}
-            />
+              className="grid size-7 sm:size-8 place-items-center rounded-full focus-visible:outline-white"
+            >
+              <span className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/70"}`} />
+            </button>
           ))}
         </div>
       </div>

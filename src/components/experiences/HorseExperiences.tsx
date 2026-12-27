@@ -73,10 +73,10 @@ export default function HorseExperiences() {
         </ul>
 
         <Link
-          href="/book"
+          href="/horse-riding-near-delhi"
           className="mt-8 inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-green-700 transition-colors"
         >
-          Book a stay with the horses <ArrowRight className="w-4 h-4" />
+          Compare lessons and guided rides <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </section>

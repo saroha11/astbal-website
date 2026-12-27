@@ -25,17 +25,7 @@ export const metadata: Metadata = {
   description:
     "Private farm stay about an hour from Delhi, booked by one group at a time. Container house, horse riding, guava orchard, and pets welcome.",
   alternates: { canonical: "/" },
-  keywords: [
-    "farm stay near Delhi",
-    "private farm stay near Delhi",
-    "farm stay near Delhi NCR",
-    "farm stay Haryana",
-    "horse riding near Delhi",
-    "pet friendly farm stay near Delhi",
-    "weekend getaway near Delhi",
-    "container house stay",
-    "ASTBAL",
-  ],
+  robots: { googleBot: { "max-image-preview": "large" } },
   openGraph: {
     title: "ASTBAL | Private Farm Stay Near Delhi with Horse Riding",
     description:
@@ -57,12 +47,14 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LodgingBusiness",
+  "@id": `${siteUrl}/#farm`,
   name: "ASTBAL Farm & Retreat",
   description: siteConfig.description,
   url: siteUrl,
   email: siteConfig.email,
   image: [
     `${siteUrl}/images/hero/farm-aerial.jpg`,
+    `${siteUrl}/images/property/bedroom.jpg`,
     `${siteUrl}/images/property/container-house.jpg`,
     `${siteUrl}/images/experiences/horse-riding.jpg`,
     `${siteUrl}/images/gallery/night-garden.jpg`,

@@ -92,4 +92,5 @@ export interface GalleryImage {
   width: number;
   height: number;
   video?: string; // set for videos: the .mp4 to play
+  position?: string; // focal point when a thumbnail crops the original
 }

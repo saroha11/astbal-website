@@ -54,10 +54,15 @@ export default function ExperienceShowcase() {
                   {exp.title}
                 </h3>
                 <p className="text-white/70 text-sm mb-2">{exp.subtitle}</p>
-                <p className="text-white/50 text-xs leading-relaxed line-clamp-2">
+                <p className="text-white/90 text-xs leading-relaxed line-clamp-2">
                   {exp.description}
                 </p>
               </div>
+              <Link
+                href={exp.id === "horse-riding" ? "/horse-riding-near-delhi" : `/experiences#${exp.id}`}
+                className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                aria-label={`Explore ${exp.title}`}
+              />
             </motion.div>
           ))}
         </div>

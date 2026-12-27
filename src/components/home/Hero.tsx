@@ -55,7 +55,7 @@ export default function Hero() {
 
       <a
         href="#why-astbal"
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 hover:text-white animate-bounce"
+        className="absolute z-20 hidden sm:block bottom-4 left-1/2 -translate-x-1/2 text-white/70 hover:text-white motion-safe:animate-bounce"
         aria-label="Scroll down"
       >
         <ChevronDown className="w-8 h-8" />

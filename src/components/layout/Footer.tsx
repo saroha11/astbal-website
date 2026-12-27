@@ -12,7 +12,8 @@ const quickLinks = [
 ];
 
 const experienceLinks = [
-  { href: "/experiences#horse-riding", label: "Horse Riding" },
+  { href: "/horse-riding-near-delhi", label: "Horse riding near Delhi" },
+  { href: "/pet-friendly-farm-stay-near-delhi", label: "Pet-friendly farm stay" },
   { href: "/experiences#guava-orchard", label: "Guava Orchard" },
   { href: "/experiences#kitchen-garden", label: "Kitchen Garden" },
   { href: "/experiences#pottery", label: "Pottery" },
@@ -36,7 +37,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-white/60 text-sm leading-relaxed">
-              {siteConfig.description.substring(0, 150)}...
+              A private farm stay in Haryana, about an hour from Delhi. Bring your dog, meet the horses and spend the night in our container house.
             </p>
             <div className="flex gap-3">
               {siteConfig.socials.instagram && (

@@ -26,8 +26,8 @@ export default function GalleryPage() {
     <>
       <PageHero
         image="/images/hero/nature-retreat.jpg"
-        title="Gallery"
-        subtitle="A visual journey through ASTBAL"
+        title="Farm stay photos and videos"
+        subtitle="Step inside the container house, then explore the orchard, riding arena and lawns."
         height="sm"
       />
 

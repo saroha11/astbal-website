@@ -8,10 +8,14 @@ const P = { w: 800, h: 1200 }; // portrait photos (2:3)
 const F = { w: 800, h: 600 }; // phone photos (4:3)
 
 export const galleryImages: GalleryImage[] = [
+  { src: "/images/property/bedroom.jpg", alt: "Queen bed, bedside plant and wardrobe in the container house", category: "Property", width: 1280, height: 960 },
+  { src: "/images/property/container-entrance.jpg", alt: "Our Labrador at the bamboo-framed entrance to the container house", category: "Property", width: 960, height: 1280, position: "center 74%" },
   { src: "/images/gallery/lit-tree-night.jpg", alt: "The Lit-Up Tree by the Container House at Night", category: "Property", width: 600, height: 864 },
   { src: "/images/gallery/farm-dusk.jpg", alt: "The Lawn, Garden Path and Farmhouse at Dusk", category: "Property", width: 800, height: 450 },
+  { src: "/images/property/bedroom-side.jpg", alt: "Bedroom seen from the doorway, with the queen bed and ceiling fan", category: "Property", width: 1280, height: 960 },
   { src: "/images/gallery/night-garden.jpg", alt: "The Garden Lit Up at Night", category: "Property", width: F.w, height: F.h },
   { src: "/images/gallery/container-night.jpg", alt: "The Container House at Night", category: "Property", width: F.w, height: F.h },
+  { src: "/images/property/bedroom-window.jpg", alt: "Trees seen through the bedroom window beside the bed", category: "Property", width: 1280, height: 960 },
   { src: "/images/gallery/path-night.jpg", alt: "The Path Home at Night", category: "Property", width: F.w, height: F.h },
   { src: "/images/gallery/lawn-lamps-night.jpg", alt: "The Lawn under the Lamps", category: "Property", width: F.w, height: F.h },
   { src: "/images/gallery/night-lawn.jpg", alt: "The Container House Lawn at Night", category: "Property", width: 600, height: 800 },

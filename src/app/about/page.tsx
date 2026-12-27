@@ -39,7 +39,7 @@ export default function AboutPage() {
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
+            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="relative">
               <div className="relative h-72 sm:h-96 rounded-2xl overflow-hidden">
                 <Image src="/images/property/container-house.jpg" alt="ASTBAL Container House" fill className="object-cover" />
               </div>

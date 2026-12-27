@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bed, MapPin, Quote } from "lucide-react";
+import { MapPin, Quote } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 import { galleryImages } from "@/data/gallery";
 import pricing from "@/data/pricing.json";
@@ -15,11 +15,11 @@ const { accommodation } = pricing;
 
 // The five photos shown in the grid; the photo tour shows all of them, these first
 const featured = [
+  "/images/property/bedroom.jpg",
   "/images/property/container-front.jpg",
-  "/images/property/grass-bed.jpg",
-  "/images/hero/farmhouse-luxury.jpg",
-  "/images/experiences/horse-arena.jpg",
-  "/images/experiences/guava-orchard.jpg",
+  "/images/property/container-entrance.jpg",
+  "/images/gallery/lit-tree-night.jpg",
+  "/images/gallery/farm-dusk.jpg",
 ];
 const photos = [
   ...featured.map((src) => galleryImages.find((p) => p.src === src)!),
@@ -130,8 +130,10 @@ export default function AccommodationPage() {
             <section>
               <SectionTitle>Where you&rsquo;ll sleep</SectionTitle>
               <div className="grid grid-cols-2 gap-4 max-w-xl">
-                <div className="rounded-xl border border-stone-200 p-5 flex flex-col justify-end aspect-[4/3]">
-                  <Bed className="w-8 h-8 text-stone-800 mb-auto" strokeWidth={1.5} />
+                <div>
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden mb-2">
+                    <Image src="/images/property/bedroom-side.jpg" alt="Queen bed and wardrobe inside the container house" fill sizes="(max-width: 640px) 50vw, 280px" className="object-cover" />
+                  </div>
                   <p className="font-semibold text-stone-900">Bedroom</p>
                   <p className="text-sm text-stone-500">1 queen bed</p>
                 </div>

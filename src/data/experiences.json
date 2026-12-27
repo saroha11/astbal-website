@@ -12,7 +12,7 @@
       "/images/gallery/riding-arena.jpg",
       "/images/gallery/horse-saddled.jpg"
     ],
-    "included": true,
+    "included": false,
     "addonId": "horse-riding-lesson",
     "highlights": [
       "Training arena with the latest equipment",

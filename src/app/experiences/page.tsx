@@ -14,8 +14,8 @@ export default function ExperiencesPage() {
     <>
       <PageHero
         image="/images/gallery/sunset-arena.jpg"
-        title="Experiences"
-        subtitle="Unforgettable moments await at every turn"
+        title="Farm experiences near Delhi"
+        subtitle="Meet the horses, try pottery or join a guided walk through the fields."
       />
 
       {/* Experiences */}
@@ -26,7 +26,7 @@ export default function ExperiencesPage() {
               <motion.div key={exp.id} id={exp.id}
                 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ duration: 0.6 }}
-                className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center">
+                className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center scroll-mt-24">
                 {/* Image */}
                 <div className={`relative h-56 sm:h-80 rounded-2xl overflow-hidden ${index % 2 === 1 ? "lg:order-2" : ""}`}>
                   <Image src={exp.image} alt={exp.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />

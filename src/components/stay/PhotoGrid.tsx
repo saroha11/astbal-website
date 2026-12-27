@@ -62,7 +62,7 @@ export default function PhotoGrid({ photos }: PhotoGridProps) {
               className="relative shrink-0 w-full aspect-[4/3] snap-center"
               aria-label={`Open photo tour, photo ${i + 1}: ${photo.alt}`}
             >
-              <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-cover" preload={i === 0} />
+              <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: photo.position }} preload={i === 0} />
             </button>
           ))}
         </div>
@@ -86,6 +86,7 @@ export default function PhotoGrid({ photos }: PhotoGridProps) {
               alt={photo.alt}
               fill
               sizes={i === 0 ? "50vw" : "25vw"}
+              style={{ objectPosition: photo.position }}
               className="object-cover"
               preload={i === 0}
             />

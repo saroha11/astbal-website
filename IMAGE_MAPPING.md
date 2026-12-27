@@ -11,7 +11,14 @@ All photos are real property photos in `public/images/`, named for what they sho
 | `dogs/` | `labrador`, `labrador-resting`, `malinois`, `canine` |
 | `hero/` | `farm-aerial.jpg` (hero photo: enhanced still from the drone video, 1920px) |
 
+## Container house
+
+The main Stay image is `property/bedroom.jpg`. The homepage pairs it with
+`property/container-entrance.jpg`. The Stay tour and Property gallery include
+both, plus `property/bedroom-side.jpg` and `property/bedroom-window.jpg`.
+The side view also appears under “Where you’ll sleep”.
+
 ## Still missing
 
-- Bedroom and bathroom interior photos (removed from Gallery/Accommodation until supplied)
+- Bathroom interior photo
 - A real kitchen-garden photo and a food / restaurant photo (stand-ins used in Experiences)

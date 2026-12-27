@@ -3,8 +3,9 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/experiences",
-  "Horse Riding & Farm Experiences Near Delhi",
-  "Horse riding lessons, guided morning and evening farm tours, guava picking, kitchen garden harvest, pottery, bonfire nights and harvest festivals on a private farm near Delhi."
+  "Farm Activities Near Delhi | Pottery, Horses & Tours",
+  "Plan a farm stay with a guided field walk, pottery, seasonal guava picking, horse riding and a bonfire at ASTBAL in Haryana.",
+  { url: "/images/gallery/rider-trot.jpg", alt: "Riding lesson at ASTBAL" },
 );
 
 export default function ExperiencesLayout({ children }: { children: React.ReactNode }) {
